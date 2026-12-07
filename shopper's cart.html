@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOPPER'S CART</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f1ff;color:#292541;padding:20px
+}
+.container{max-width:1000px;margin:auto}
+header{
+ background:linear-gradient(135deg,#7161d9,#a58be9);
+ color:white;text-align:center;padding:28px;
+ border-radius:18px;margin-bottom:20px
+}
+header h1{font-size:30px;letter-spacing:2px}
+header p{margin-top:9px}
+.sound-control{margin-top:15px}
+button{
+ border:0;border-radius:9px;padding:11px 16px;
+ cursor:pointer;font-weight:bold
+}
+.sound-control button{
+ background:#ffffff30;color:white;border:1px solid #ffffff80
+}
+.steps{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;margin-bottom:20px
+}
+.step{
+ background:white;padding:12px 5px;text-align:center;
+ border-radius:10px;font-size:12px;color:#777;
+ border:1px solid #e5e0fa
+}
+.step.active{background:#7565d9;color:white}
+.screen{
+ background:white;padding:25px;border-radius:16px;
+ box-shadow:0 5px 20px #30236b12;min-height:350px
+}
+h2{color:#6656c7;margin-bottom:18px}
+h3{margin:15px 0 10px}
+p{line-height:1.6}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input{
+ width:100%;padding:13px;border:1px solid #d8d2ef;
+ border-radius:9px;font-size:15px
+}
+.primary{background:#7565d9;color:white}
+.secondary{background:#eeeaff;color:#5949b7}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions button{flex:1;min-width:120px}
+.product-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:13px;margin-top:15px
+}
+.product{
+ border:1px solid #e7e1fa;padding:17px;
+ border-radius:12px;background:#fbfaff
+}
+.product h3{margin:0 0 8px}
+.price{font-weight:bold;color:#6656c7;margin:8px 0}
+.product button{width:100%;margin-top:10px}
+.cart-row{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:14px 0;border-bottom:1px solid #eee
+}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{padding:6px 11px}
+.total{
+ margin-top:18px;padding:17px;background:#f0edff;
+ border-radius:10px;font-size:19px;font-weight:bold;
+ display:flex;justify-content:space-between
+}
+.live-alert{
+ display:flex;align-items:center;gap:12px;
+ padding:15px;border-radius:12px;margin-bottom:15px
+}
+.live-alert.warning{background:#fff1d9;color:#8d5900}
+.live-alert.critical{background:#ffe4e4;color:#a52222}
+.live-alert div{flex:1}
+.live-alert p{font-size:13px;margin-top:4px}
+.hidden{display:none!important}
+#message{
+ position:fixed;bottom:20px;right:20px;
+ background:#292541;color:white;padding:13px 18px;
+ border-radius:10px;display:none;z-index:5
+}
+.bill{
+ max-width:650px;margin:auto;border:1px solid #ddd;
+ padding:25px;border-radius:12px;background:white
+}
+.bill-header{text-align:center;margin-bottom:20px}
+.bill-header h2{margin:0;color:#6656c7}
+.bill-info{line-height:2;margin:15px 0}
+.bill table{width:100%;border-collapse:collapse;margin:18px 0}
+.bill th,.bill td{
+ text-align:left;padding:10px 5px;border-bottom:1px solid #eee
+}
+.bill th:last-child,.bill td:last-child{text-align:right}
+.bill-total{
+ text-align:right;font-size:20px;font-weight:bold;
+ border-top:2px solid #6656c7;padding-top:14px
+}
+.thanks{text-align:center;margin-top:25px;line-height:1.8}
+footer{text-align:center;color:#888;margin-top:20px;font-size:12px}
+@media(max-width:600px){
+ body{padding:10px}
+ .screen{padding:17px}
+ .steps{grid-template-columns:repeat(2,1fr)}
+ .cart-row{align-items:flex-start;flex-wrap:wrap}
+}
+@media print{
+ body{background:white;padding:0}
+ header,.steps,.live-alert,.no-print,footer{display:none!important}
+ .container{max-width:100%}
+ .screen{box-shadow:none;padding:0}
+ .bill{border:0}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <h1>🛒 SHOPPER'S CART</h1>
+ <p>Smart Shopping • Automated Billing • Budget Management</p>
+ <div class="sound-control">
+  <button id="soundButton" onclick="toggleSound()">🔊 Buzzer: ON</button>
+ </div>
+</header>
+
+<div class="steps">
+ <div class="step active">1. Welcome</div>
+ <div class="step">2. Customer</div>
+ <div class="step">3. Budget</div>
+ <div class="step">4. Scan Products</div>
+ <div class="step">5. Cart</div>
+ <div class="step">6. Monitor</div>
+ <div class="step">7. Billing</div>
+ <div class="step">8. Thank You</div>
+</div>
+
+<div id="liveAlert" class="live-alert hidden">
+ <span id="alertIcon">🔔</span>
+ <div>
+  <strong id="alertTitle">Budget Alert</strong>
+  <p id="alertMessage"></p>
+ </div>
+ <button onclick="dismissAlert()">✕</button>
+</div>
+
+<section class="screen" id="screen"></section>
+<footer>IoT-Based Smart Shopping Cart | Project Demonstration</footer>
+</div>
+
+<div id="message"></div>
+
+<script>
+const products=[
+ {id:0,name:"Rice (1 kg)",price:250},
+ {id:1,name:"Bath Soap",price:50},
+ {id:2,name:"Cooking Oil (1 L)",price:180},
+ {id:3,name:"Biscuits",price:30},
+ {id:4,name:"Sugar (1 kg)",price:55},
+ {id:5,name:"Milk (1 L)",price:60},
+ {id:6,name:"Toothpaste",price:95},
+ {id:7,name:"Shampoo",price:120}
+];
+
+let customer={name:"",phone:""};
+let budget=0;
+let cart={};
+let currentStep=0;
+let soundEnabled=true;
+let audioContext=null;
+let lastAlertLevel=0;
+let purchaseDate=null;
+
+const screen=document.getElementById("screen");
+
+function totalAmount(){
+ return products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0);
+}
+
+function showMessage(msg){
+ const el=document.getElementById("message");
+ el.textContent=msg;
+ el.style.display="block";
+ clearTimeout(window.messageTimer);
+ window.messageTimer=setTimeout(()=>el.style.display="none",2500);
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,ch=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[ch]);
+}
+
+function goTo(step){
+ currentStep=step;
+ document.querySelectorAll(".step").forEach((el,i)=>{
+  el.classList.toggle("active",i===step);
+ });
+ renderStep();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderStep(){
+ switch(currentStep){
+  case 0:welcomeStep();break;
+  case 1:customerStep();break;
+  case 2:budgetStep();break;
+  case 3:scanningStep();break;
+  case 4:cartStep();break;
+  case 5:monitorStep();break;
+  case 6:billingStep();break;
+  case 7:thankYouStep();break;
+ }
+}
+
+function welcomeStep(){
+ screen.innerHTML=`
+ <h2>Welcome to SHOPPER'S CART</h2>
+ <p>Experience a smarter and easier shopping process with automated product scanning, real-time cart updates, budget monitoring and final billing.</p>
+ <br>
+ <p><b>How it works:</b></p>
+ <p>Register → Set Budget → Scan Products → Manage Cart → Monitor Budget → Generate Bill</p>
+ <div class="actions">
+  <button class="primary" onclick="goTo(1)">Start Shopping →</button>
+ </div>`;
+}
+
+function customerStep(){
+ screen.innerHTML=`
+ <h2>Customer Registration</h2>
+ <p>Enter your details before starting your shopping.</p>
+ <label>Customer Name</label>
+ <input id="customerName" placeholder="Enter your full name"
+ value="${escapeHTML(customer.name)}">
+ <label>Contact Number</label>
+ <input id="customerPhone" inputmode="numeric" maxlength="10"
+ placeholder="Enter 10-digit mobile number"
+ value="${escapeHTML(customer.phone)}">
+ <div class="actions">
+  <button class="secondary" onclick="goTo(0)">Back</button>
+  <button class="primary" onclick="saveCustomer()">Continue →</button>
+ </div>`;
+}
+
+function saveCustomer(){
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+
+ if(!name){showMessage("Please enter customer name.");return;}
+ if(!/^[0-9]{10}$/.test(phone)){
+  showMessage("Enter a valid 10-digit mobile number.");return;
+ }
+ customer={name,phone};
+ goTo(2);
+}
+
+function budgetStep(){
+ screen.innerHTML=`
+ <h2>Set Your Shopping Budget</h2>
+ <p>Enter the maximum amount you wish to spend.</p>
+ <label>Shopping Budget (₹)</label>
+ <input id="budgetInput" type="number" min="1"
+ placeholder="Example: 1000" value="${budget||""}">
+ <div class="actions">
+  <button class="secondary" onclick="goTo(1)">Back</button>
+  <button class="primary" onclick="saveBudget()">Confirm Budget →</button>
+ </div>`;
+}
+
+function saveBudget(){
+ const value=Number(document.getElementById("budgetInput").value);
+ if(!Number.isFinite(value)||value<=0){
+  showMessage("Enter a valid budget.");return;
+ }
+ budget=value;
+ cart={};
+ lastAlertLevel=0;
+ hideAlert();
+ goTo(3);
+}
+
+function scanningStep(){
+ screen.innerHTML=`
+ <h2>Product Scanning</h2>
+ <p>Scan a product to add it to your shopping cart. This screen simulates RFID scanning.</p>
+ <div class="product-grid">
+ ${products.map(p=>`
+  <div class="product">
+   <h3>${p.name}</h3>
+   <div class="price">₹${p.price}</div>
+   <button class="primary" onclick="scanProduct(${p.id})">📡 Scan Product</button>
+  </div>`).join("")}
+ </div>
+ <div class="actions">
+  <button class="secondary" onclick="goTo(2)">Back</button>
+  <button class="primary" onclick="goTo(4)">View Shopping Cart →</button>
+ </div>`;
+}
+
+function scanProduct(i){
+ cart[i]=(cart[i]||0)+1;
+ checkBudgetAlert();
+ showMessage(products[i].name+" added to cart!");
+ scanningStep();
+}
+
+function cartStep(){
+ const selected=products.filter(p=>cart[p.id]>0);
+ screen.innerHTML=`
+ <h2>Shopping Cart</h2>
+ <p>Review your selected products and update quantities.</p>
+ ${selected.length===0?
+ `<p style="margin-top:20px">Your cart is empty. Please scan products first.</p>`:
+ selected.map(p=>`
+ <div class="cart-row">
+  <div><b>${p.name}</b><br>₹${p.price} × ${cart[p.id]} = ₹${p.price*cart[p.id]}</div>
+  <div class="qty">
+   <button class="secondary" onclick="changeQty(${p.id},-1)">−</button>
+   <b>${cart[p.id]}</b>
+   <button class="secondary" onclick="changeQty(${p.id},1)">+</button>
+  </div>
+ </div>`).join("")}
+ <div class="total"><span>Total Amount</span><span>₹${totalAmount()}</span></div>
+ <div class="actions">
+  <button class="secondary" onclick="goTo(3)">Add More Products</button>
+  <button class="primary" onclick="goTo(5)">Continue →</button>
+ </div>`;
+}
+
+function changeQty(id,amount){
+ cart[id]=(cart[id]||0)+amount;
+ if(cart[id]<=0)delete cart[id];
+ checkBudgetAlert();
+ cartStep();
+}
+
+function monitorStep(){
+ const total=totalAmount();
+ const percentage=budget?total/budget*100:0;
+ const exceeded=total>budget;
+
+ screen.innerHTML=`
+ <h2>Intelligent Budget Monitoring</h2>
+ <p>Your shopping expenses are monitored in real time.</p>
+
+ <div class="total">
+  <span>Shopping Budget</span><span>₹${budget}</span>
+ </div>
+ <div class="total">
+  <span>Current Cart Total</span><span>₹${total}</span>
+ </div>
+ <div class="total">
+  <span>Budget Used</span><span>${percentage.toFixed(1)}%</span>
+ </div>
+
+ <div style="height:18px;background:#eee;border-radius:20px;margin-top:20px;overflow:hidden">
+  <div style="height:100%;width:${Math.min(percentage,100)}%;
+  background:${exceeded?'#df5757':percentage>=80?'#e6a43d':'#7565d9'}"></div>
+ </div>
+
+ ${exceeded?`
+ <div style="background:#ffe5e5;color:#a52222;padding:18px;
+ border-radius:12px;margin-top:20px">
+  <h3>🚨 Budget Exceeded!</h3>
+  <p>Your shopping total has exceeded your budget.</p>
+  <p><b>Extra Amount: ₹${total-budget}</b></p>
+  <p>Please choose an option below:</p>
+  <div class="actions">
+   <button class="primary" onclick="editBudget()">✏️ Edit Budget</button>
+   <button class="secondary" onclick="goTo(4)">🛒 Edit Cart</button>
+  </div>
+ </div>`:
+ `<p style="margin-top:15px">
+ ${percentage>=80?
+ "⚠️ You are approaching your budget limit.":
+ "✅ You are within your shopping budget."}
+ </p>
+ <div class="actions">
+  <button class="secondary" onclick="goTo(4)">Back to Cart</button>
+  <button class="primary" onclick="proceedToBilling()">Proceed to Billing →</button>
+ </div>`}`;
+}
+
+function editBudget(){
+ screen.innerHTML=`
+ <h2>✏️ Edit Shopping Budget</h2>
+ <p>Current Budget: <b>₹${budget}</b></p>
+ <p>Current Shopping Total: <b>₹${totalAmount()}</b></p>
+ <label>Enter Your New Budget (₹)</label>
+ <input type="number" id="newBudget" min="${totalAmount()}"
+ placeholder="Enter revised budget">
+ <div class="actions">
+  <button class="secondary" onclick="goTo(5)">Cancel</button>
+  <button class="primary" onclick="saveEditedBudget()">Update Budget</button>
+ </div>`;
+}
+
+function saveEditedBudget(){
+ const newValue=Number(document.getElementById("newBudget").value);
+
+ if(!Number.isFinite(newValue)||newValue<=0){
+  showMessage("Please enter a valid budget.");return;
+ }
+ if(newValue<totalAmount()){
+  showMessage("New budget must be equal to or greater than cart total.");return;
+ }
+
+ budget=newValue;
+ lastAlertLevel=0;
+ hideAlert();
+ showMessage("Shopping budget updated successfully!");
+ goTo(5);
+}
+
+function proceedToBilling(){
+ if(totalAmount()<=0){
+  showMessage("Please add at least one product.");return;
+ }
+ if(totalAmount()>budget){
+  showMessage("Your total exceeds the budget. Edit the budget or cart.");
+  goTo(5);return;
+ }
+ purchaseDate=new Date();
+ goTo(6);
+}
+
+function billingStep(){
+ const selected=products.filter(p=>cart[p.id]>0);
+ if(selected.length===0){goTo(3);return;}
+ if(totalAmount()>budget){
+  showMessage("Your total exceeds the budget.");
+  goTo(5);return;
+ }
+
+ if(!purchaseDate)purchaseDate=new Date();
+
+ const dateText=purchaseDate.toLocaleDateString("en-IN",{
+  day:"2-digit",month:"long",year:"numeric"
+ });
+ const timeText=purchaseDate.toLocaleTimeString("en-IN",{
+  hour:"2-digit",minute:"2-digit",second:"2-digit"
+ });
+
+ screen.innerHTML=`
+ <div class="bill" id="printBill">
+  <div class="bill-header">
+   <h2>🛒 SHOPPER'S CART</h2>
+   <p>Purchase Bill</p>
+  </div>
+
+  <div class="bill-info">
+   <b>Customer Name:</b> ${escapeHTML(customer.name)}<br>
+   <b>Contact Number:</b> ${escapeHTML(customer.phone)}<br>
+   <b>Date of Purchase:</b> ${dateText}<br>
+   <b>Time of Purchase:</b> ${timeText}
+  </div>
+
+  <h3>Purchased Items</h3>
+  <table>
+   <thead>
+    <tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
+   </thead>
+   <tbody>
+    ${selected.map(p=>`
+     <tr>
+      <td>${p.name}</td>
+      <td>${cart[p.id]}</td>
+      <td>₹${p.price}</td>
+      <td>₹${p.price*cart[p.id]}</td>
+     </tr>`).join("")}
+   </tbody>
+  </table>
+
+  <div class="bill-total">Total Amount: ₹${totalAmount()}</div>
+
+  <div class="thanks">
+   <h3>Thank You for Shopping!</h3>
+   <p>Thank you for choosing SHOPPER'S CART.</p>
+   <p>We hope to see you again. Have a wonderful day!</p>
+  </div>
+ </div>
+
+ <div class="actions no-print">
+  <button class="secondary" onclick="goTo(5)">Back</button>
+  <button class="primary" onclick="window.print()">🖨️ Print Bill</button>
+  <button class="primary" onclick="goTo(7)">Finish Shopping →</button>
+ </div>`;
+}
+
+function thankYouStep(){
+ screen.innerHTML=`
+ <div style="text-align:center;padding:35px 10px">
+  <div style="font-size:65px">🎉</div>
+  <h2>Thank You, ${escapeHTML(customer.name)}!</h2>
+  <p>Your shopping process has been completed successfully.</p>
+  <br>
+  <h3>Thank you for choosing SHOPPER'S CART.</h3>
+  <p>Smart Shopping Made Simple!</p>
+  <div class="actions">
+   <button class="primary" onclick="newShopping()">Start New Shopping</button>
+  </div>
+ </div>`;
+}
+
+function newShopping(){
+ customer={name:"",phone:""};
+ budget=0;
+ cart={};
+ purchaseDate=null;
+ lastAlertLevel=0;
+ hideAlert();
+ goTo(0);
+}
+
+// BUZZER SYSTEM
+
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+ document.getElementById("soundButton").textContent=
+ soundEnabled?"🔊 Buzzer: ON":"🔇 Buzzer: OFF";
+
+ if(soundEnabled){
+  initializeAudio();
+  showMessage("Buzzer notifications enabled.");
+ }else{
+  showMessage("Buzzer notifications muted.");
+ }
+}
+
+function initializeAudio(){
+ const AudioClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioClass)return;
+ if(!audioContext)audioContext=new AudioClass();
+ if(audioContext.state==="suspended")audioContext.resume();
+}
+
+function playBuzzer(type){
+ if(!soundEnabled)return;
+ initializeAudio();
+ if(!audioContext)return;
+
+ const frequencies=type==="critical"?[180,180,180]:[450];
+
+ frequencies.forEach((frequency,index)=>{
+  const start=audioContext.currentTime+index*.22;
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.type="square";
+  oscillator.frequency.value=frequency;
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(.12,start+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+.14);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(start);
+  oscillator.stop(start+.15);
+ });
+}
+
+function checkBudgetAlert(){
+ if(!budget)return;
+
+ const percentage=totalAmount()/budget*100;
+ let level=0;
+
+ if(percentage>100)level=2;
+ else if(percentage>=80)level=1;
+
+ if(level===lastAlertLevel)return;
+ lastAlertLevel=level;
+
+ if(level===0){
+  hideAlert();
+  return;
+ }
+
+ if(level===1){
+  displayAlert("warning","🔔","Budget Alert!",
+   "You have used "+Math.round(percentage)+
+   "% of your shopping budget.");
+  playBuzzer("warning");
+ }
+
+ if(level===2){
+  displayAlert("critical","🚨","Budget Exceeded!",
+   "Your shopping total has crossed your budget!");
+  playBuzzer("critical");
+ }
+}
+
+function displayAlert(type,icon,title,message){
+ const alert=document.getElementById("liveAlert");
+ alert.className="live-alert "+type;
+ document.getElementById("alertIcon").textContent=icon;
+ document.getElementById("alertTitle").textContent=title;
+ document.getElementById("alertMessage").textContent=message;
+}
+
+function dismissAlert(){
+ document.getElementById("liveAlert").classList.add("hidden");
+}
+
+function hideAlert(){
+ document.getElementById("liveAlert").classList.add("hidden");
+}
+
+renderStep();
+</script>
+</body>
+</html>
